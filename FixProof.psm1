@@ -112,7 +112,7 @@ function Invoke-FixProof {
         try {
             $state = & $s.Prepare
             $before = & $s.Symptom $state; $r.before = $before.Detail
-            & $s.Break $state
+            & $s.Break $state | Out-Null
             $broken = & $s.Symptom $state; $r.broken = $broken.Detail
             $hits = @(foreach ($d in $script:Scenarios) {
                     $new = @(& $d.Diagnose | Where-Object { $already[$d.Id] -notcontains $_ })
@@ -122,12 +122,12 @@ function Invoke-FixProof {
                     }
                 })
             $r.matrix = $hits
-            & $s.Fix
+            & $s.Fix | Out-Null
             $after = & $s.Symptom $state; $r.after = $after.Detail
             $r.proven = $before.Ok -and -not $broken.Ok -and $hits.Count -eq 1 -and $hits[0] -eq $s.Id -and $after.Ok
         } catch { $r.error = "$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
         finally {
-            if ($state) { try { & $s.Restore $state } catch { $r.error += " Restore: $($_.Exception.Message)"; $r.proven = $false } }
+            if ($state) { try { & $s.Restore $state | Out-Null } catch { $r.error += " Restore: $($_.Exception.Message)"; $r.proven = $false } }
         }
         $r.seconds = [math]::Round($clock.Elapsed.TotalSeconds, 1)
         Write-Host $(if ($r.proven) { "proven  $($r.seconds)s" } else { "FAILED  before='$($r.before)' broken='$($r.broken)' found='$($r.matrix -join ',')' after='$($r.after)' error='$($r.error)'" })
@@ -173,7 +173,7 @@ function Start-Ticket {
     $s = if ($Id) { Get-Scenario $Id } else { $script:Scenarios | Get-Random }
     $known = @(& $s.Diagnose)
     $state = & $s.Prepare
-    try { & $s.Break $state } catch { & $s.Restore $state; throw }
+    try { & $s.Break $state | Out-Null } catch { & $s.Restore $state | Out-Null; throw }
     [pscustomobject]@{ Id = $s.Id; Opened = (Get-Date).ToString('o'); Hints = 0; Tries = 0; Known = $known; State = $state } | ConvertTo-Json -Depth 5 | Set-Content $script:StateFile
     Write-Host "`nNEW TICKET" -ForegroundColor Yellow
     Write-Host "From:    $($s.From)`nSubject: $($s.Subject)`n`n$($s.Body)`n"
@@ -202,7 +202,7 @@ function Submit-Ticket {
     $left = @(& $s.Diagnose | Where-Object { @($t.Known) -notcontains $_ })
     if ($left.Count) { Write-Host "It works, but the cause is still there: $($left -join '; ')" -ForegroundColor Yellow; return }
     $opened = [datetime]$t.Opened; $minutes = [math]::Max(1, [math]::Round(((Get-Date) - $opened).TotalMinutes))
-    & $s.Restore $t.State
+    & $s.Restore $t.State | Out-Null
     Remove-Item $script:StateFile
     New-Item -ItemType Directory -Path $NotePath -Force | Out-Null
     $file = Join-Path $NotePath ("{0:yyyy-MM-dd} {1}.md" -f (Get-Date), $s.Id)
@@ -240,7 +240,7 @@ $($check.Detail)
 function Stop-Ticket {
     <# .SYNOPSIS Gives up, shows the answer and puts the machine back to normal. #>
     $t = Get-OpenTicket; $s = Get-Scenario $t.Id
-    & $s.Restore $t.State
+    & $s.Restore $t.State | Out-Null
     Remove-Item $script:StateFile
     Write-Host "It was: $($s.Cause)`n"
     $s.FixText | ForEach-Object { Write-Host "  - $_" }
