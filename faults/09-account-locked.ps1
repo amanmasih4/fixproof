@@ -27,15 +27,16 @@
         param($State)
         Add-Type -AssemblyName System.DirectoryServices.AccountManagement
         $pc = New-Object DirectoryServices.AccountManagement.PrincipalContext 'Machine'
-        1..12 | ForEach-Object { $null = $pc.ValidateCredentials($State.User, "wrong$_") }
+        foreach ($n in 1..12) { try { $null = $pc.ValidateCredentials($State.User, "wrong$n") } catch { break } } # it throws once the account is locked
         $pc.Dispose()
     }
     Symptom = {
         param($State)
         Add-Type -AssemblyName System.DirectoryServices.AccountManagement
         $pc = New-Object DirectoryServices.AccountManagement.PrincipalContext 'Machine'
-        try { $ok = $pc.ValidateCredentials($State.User, $State.Secret) } catch { $ok = $false } finally { $pc.Dispose() }
-        @{ Ok = $ok; Detail = "signing in as $($State.User) with the correct password: $(if ($ok) { 'accepted' } else { 'refused' })" }
+        $why = 'refused'
+        try { $ok = $pc.ValidateCredentials($State.User, $State.Secret) } catch { $ok = $false; $why = $_.Exception.GetBaseException().Message.Trim() } finally { $pc.Dispose() }
+        @{ Ok = $ok; Detail = "signing in as $($State.User) with the correct password: $(if ($ok) { 'accepted' } else { $why })" }
     }
     Diagnose = {
         foreach ($u in Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True AND Lockout=True') { "local account $($u.Name) is locked out" }
