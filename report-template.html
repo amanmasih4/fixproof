@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FixProof report</title>
+<meta name="description" content="12 common Windows problems, broken on purpose, fixed, and proven fixed on a real machine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4h16l8 12-8 12H4z' fill='%23f5b800'/%3E%3Ccircle cx='20' cy='16' r='3' fill='%2317202b'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#e9edf0;--card:#fff;--ink:#17202b;--soft:#566270;--line:#cdd5dc;--tag:#f5b800;--ok:#1a7a50;--bad:#bb3326;--mono:"Cascadia Mono",Consolas,ui-monospace,monospace;--head:Bahnschrift,"DIN Alternate","Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121920;--card:#1b242d;--ink:#e8edf1;--soft:#9aa7b3;--line:#33404c;--ok:#5cc596;--bad:#f0877b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:#17202b;color:#fff;border-bottom:8px solid var(--tag)}
+header .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding-top:44px;padding-bottom:36px;flex-wrap:wrap}
+h1{font:700 60px/1 var(--head);margin:0;letter-spacing:-.5px}
+header p{margin:12px 0 0;max-width:46ch;color:#c4ced7}
+.count{font:700 60px/1 var(--head);color:var(--tag);white-space:nowrap}
+.count small{display:block;font:400 15px/1.4 "Segoe UI",system-ui,sans-serif;color:#c4ced7;margin-top:8px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 28px;padding:16px 0;color:var(--soft);font-size:14px}
+a{color:inherit}
+h2{font:700 28px/1.2 var(--head);margin:44px 0 6px}
+.lead{margin:0 0 18px;color:var(--soft);max-width:68ch}
+.t{background:var(--card);border:1px solid var(--line);border-left:10px solid var(--tag);border-radius:3px;margin:0 0 10px}
+.t.no{border-left-color:var(--bad)}
+.t summary{display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+.t summary::-webkit-details-marker{display:none}
+.t summary:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.n{font:700 22px/1 var(--head);color:var(--soft)}
+.s{font-weight:600}
+.w{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.stamp{font:700 15px/1 var(--head);letter-spacing:.06em;color:var(--ok);border:2px solid currentColor;border-radius:3px;padding:6px 9px;transform:rotate(-2deg)}
+.no .stamp{color:var(--bad)}
+.in{padding:4px 18px 20px 66px}
+.q{margin:0 0 18px;padding:0;font-size:17px;max-width:64ch}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1px solid var(--line);border-radius:3px;margin:0 0 18px}
+.steps div{padding:12px 14px;border-right:1px solid var(--line);min-width:0}
+.steps div:last-child{border:0}
+.steps b{display:block;font:700 16px/1.2 var(--head);margin-bottom:6px}
+.steps .g{color:var(--ok)}.steps .r{color:var(--bad)}
+.steps code{font:12.5px/1.45 var(--mono);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.two h3{font:700 17px/1.2 var(--head);margin:0 0 6px}
+.two p,.two ol{margin:0}.two ol{padding-left:20px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px}
+table{border-collapse:collapse;font-size:14px}
+th{font-weight:400;text-align:left;white-space:nowrap}
+tbody th{padding-right:16px}
+thead th{height:138px;vertical-align:bottom;padding:0}
+thead span{display:block;width:34px;writing-mode:vertical-rl;transform:rotate(180deg);line-height:34px;padding-top:8px}
+td{width:34px;height:30px;border:1px solid var(--line);text-align:center;padding:0}
+td.h{background:var(--tag);color:#17202b;font-weight:700}
+td.x{background:var(--bad);color:#fff}
+footer{padding:40px 0 56px;color:var(--soft);font-size:14px}
+@media(max-width:760px){h1,.count{font-size:44px}.steps{grid-template-columns:1fr}.steps div{border-right:0;border-bottom:1px solid var(--line)}.two{grid-template-columns:1fr}.in{padding-left:18px}.t summary{grid-template-columns:1fr auto}.n{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>FixProof</h1><p>Common Windows problems, broken on purpose on a real machine, then found, fixed and tested again.</p></div>
+  <div class="count" id="count"></div>
+</div></header>
+<main class="wrap">
+  <div class="meta" id="meta"></div>
+  <h2>Tickets</h2>
+  <p class="lead">Open a ticket to see what the machine really said at each step.</p>
+  <div id="list"></div>
+  <h2>Does each check find the right problem?</h2>
+  <p class="lead">After each break, all the checks run, not just the matching one. A mark off the diagonal would be a false alarm, and the run would fail.</p>
+  <div class="scroll"><table id="matrix"></table></div>
+</main>
+<footer class="wrap">Made by Aman Masih. <a href="https://github.com/amanmasih4/fixproof">Source and help articles on GitHub</a></footer>
+<script>
+const D = /*DATA*/null;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const $ = id => document.getElementById(id), R = [].concat(D.results), good = R.filter(r => r.proven).length;
+$('count').append(good + ' of ' + R.length, el('small', '', 'fixes proven in the last run'));
+$('meta').append(el('span', '', 'Last run: ' + D.generated), el('span', '', 'Machine: ' + D.os));
+if (D.run) { const a = el('a', '', 'See the full log'); a.href = D.run; $('meta').append(a); }
+R.forEach((r, i) => {
+  const d = el('details', 't' + (r.proven ? '' : ' no')); if (i === 0) d.open = true;
+  const s = el('summary'), t = el('span', 's', r.subject); t.append(el('span', 'w', r.from + ' \u00b7 ' + r.area));
+  s.append(el('span', 'n', String(i + 1)), t, el('span', 'stamp', r.proven ? 'PROVEN' : 'NOT PROVEN'));
+  const b = el('div', 'in'); b.append(el('p', 'q', '\u201c' + r.body + '\u201d'));
+  const st = el('div', 'steps');
+  [['Worked before', r.before, 'g'], ['Broken', r.broken, 'r'], ['Cause found', r.found, ''], ['Works again', r.after, 'g']].forEach(([h, x, c]) => { const v = el('div'); v.append(el('b', c, h), el('code', '', x || r.error || 'no result')); st.append(v); });
+  const two = el('div', 'two'), l = el('div'), g = el('div'), ol = el('ol');
+  [].concat(r.fix).forEach(f => ol.append(el('li', '', f)));
+  l.append(el('h3', '', 'Fix'), ol); g.append(el('h3', '', 'Reply to the user'), el('p', '', r.reply)); two.append(l, g);
+  b.append(st, two); d.append(s, b); $('list').append(d);
+});
+const th = el('thead'), hr = el('tr'); hr.append(el('th', '', 'Broken'));
+D.order.forEach(o => { const h = el('th'); h.append(el('span', '', o)); hr.append(h); }); th.append(hr);
+const tb = el('tbody');
+R.forEach(r => { const tr = el('tr'), hits = [].concat(r.matrix || []); tr.append(el('th', '', r.id)); D.order.forEach(o => { const h = hits.includes(o), c = el('td', h ? (o === r.id ? 'h' : 'x') : '', h ? (o === r.id ? '\u2713' : '!') : ''); c.setAttribute('aria-label', r.id + ' / ' + o + ': ' + (h ? 'found' : 'nothing')); tr.append(c); }); tb.append(tr); });
+$('matrix').append(th, tb);
+</script>
+</body>
+</html>
