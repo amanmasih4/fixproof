@@ -11,12 +11,15 @@
     Reply = 'Your account locked itself after several wrong tries. I unlocked it, and your password is the same as before.'
 
     Prepare = {
+        $policy = Join-Path $env:TEMP 'fixproof-policy.inf'
+        secedit /export /cfg $policy /areas SECURITYPOLICY | Out-Null
+        $limit = if ((Get-Content $policy -Raw) -match 'LockoutBadCount\s*=\s*(\d+)') { [int]$Matches[1] } else { 0 }
+        Remove-Item $policy
         $user = 'fp-mlee'; $plain = 'Fp!' + [guid]::NewGuid().ToString('N').Substring(0, 16)
         $secure = New-Object Security.SecureString; $plain.ToCharArray() | ForEach-Object { $secure.AppendChar($_) }
         if (Get-LocalUser $user -ErrorAction SilentlyContinue) { Remove-LocalUser $user }
         New-LocalUser $user -Password $secure -Description 'FixProof practice account' | Out-Null
         Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $user -ErrorAction SilentlyContinue
-        $limit = [int]([ADSI]"WinNT://$env:COMPUTERNAME,computer").MaxBadPasswordsAllowed.Value
         if ($limit -eq 0 -or $limit -gt 10) { net accounts /lockoutthreshold:5 | Out-Null }
         [pscustomobject]@{ User = $user; Secret = $plain; Limit = $limit }
     }
@@ -46,7 +49,6 @@
     Restore = {
         param($State)
         Remove-LocalUser $State.User
-        $back = if ($State.Limit -eq 0) { 0 } else { $State.Limit }
-        net accounts /lockoutthreshold:$back | Out-Null
+        net accounts /lockoutthreshold:$($State.Limit) | Out-Null
     }
 }
