@@ -32,7 +32,7 @@ A fix only gets the stamp if all of this happens in one run:
 3. The check found the right cause, and none of the other 11 checks raised a false alarm.
 4. It works again after the fix.
 
-Then the machine is put back the way it was. GitHub Actions repeats this every Monday on Windows Server 2022 and 2025, so a fix that stops working shows up as a failed run.
+Then the machine is put back the way it was. GitHub Actions repeats this every Monday on Windows 11, Windows Server 2022 and Windows Server 2025, so a fix that stops working shows up as a failed run.
 
 [![Report](docs/report.png)](https://amanmasih4.github.io/fixproof/)
 
@@ -72,7 +72,6 @@ Each problem is one file in [`faults`](faults) with the same parts:
 
 ## Limits
 
-- The automatic runs use Windows Server, because GitHub has no Windows 11 machines on its standard plan. The settings involved are the same on Windows 11, but I have not automated a run there.
 - The update ticket checks that the update server can be reached. It does not install updates.
 - The account ticket uses a local account, not Active Directory or Entra ID.
 
