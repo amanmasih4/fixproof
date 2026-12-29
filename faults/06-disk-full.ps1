@@ -38,7 +38,7 @@
         foreach ($d in [IO.DriveInfo]::GetDrives() | Where-Object { $_.DriveType -eq 'Fixed' -and $_.IsReady -and $_.TotalSize -gt 0 }) {
             if ($d.AvailableFreeSpace / $d.TotalSize -lt 0.05 -and $d.AvailableFreeSpace -lt 1GB) {
                 $big = Get-ChildItem $d.Name -Recurse -File -Force -ErrorAction SilentlyContinue | Sort-Object Length -Descending | Select-Object -First 1
-                return "drive $($d.Name) is full; the largest file is $($big.FullName) ($([math]::Round($big.Length / 1MB)) MB)"
+                "drive $($d.Name) is full; the largest file is $($big.FullName) ($([math]::Round($big.Length / 1MB)) MB)"
             }
         }
     }

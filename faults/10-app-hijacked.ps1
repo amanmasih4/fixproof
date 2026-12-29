@@ -33,7 +33,7 @@
             $debugger = $k.GetValue('Debugger')
             if (-not $debugger) { continue }
             $exe = if ($debugger -match '^"([^"]+)"') { $Matches[1] } else { $debugger -replace '(?i)(\.exe).*$', '$1' }
-            if ($exe -match '^[A-Z]:\\' -and -not (Test-Path -LiteralPath $exe)) { return "$($k.PSChildName) is redirected to $exe, which does not exist" }
+            if ($exe -match '^[A-Z]:\\' -and -not (Test-Path -LiteralPath $exe)) { "$($k.PSChildName) is redirected to $exe, which does not exist" }
         }
     }
     Fix = { Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\InvoiceApp.exe' Debugger }

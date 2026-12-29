@@ -29,12 +29,12 @@
         @{ Ok = ($text -eq 'project plan'); Detail = "\\localhost\$($State.Share)\plan.txt: $(if ($text -eq 'project plan') { 'opens' } else { $text })" }
     }
     Diagnose = {
-        foreach ($a in Get-SmbShare -Special $false | Get-SmbShareAccess) {
-            if ("$($a.AccessControlType)" -eq 'Deny') { return "share $($a.Name) has a Deny entry for $($a.AccountName)" }
+        foreach ($a in Get-SmbShare | Where-Object { -not $_.Special } | Get-SmbShareAccess) {
+            if ("$($a.AccessControlType)" -eq 'Deny') { "share $($a.Name) has a Deny entry for $($a.AccountName)" }
         }
     }
     Fix = {
-        Get-SmbShare -Special $false | Get-SmbShareAccess | Where-Object { "$($_.AccessControlType)" -eq 'Deny' } | ForEach-Object { Unblock-SmbShareAccess $_.Name -AccountName $_.AccountName -Force | Out-Null }
+        Get-SmbShare | Where-Object { -not $_.Special } | Get-SmbShareAccess | Where-Object { "$($_.AccessControlType)" -eq 'Deny' } | ForEach-Object { Unblock-SmbShareAccess $_.Name -AccountName $_.AccountName -Force | Out-Null }
     }
     Restore = { param($State) Remove-SmbShare $State.Share -Force; Remove-Item $State.Path -Recurse -Force }
 }

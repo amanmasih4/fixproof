@@ -95,7 +95,10 @@ function Invoke-FixProof {
 
     # Anything the diagnoses already report on the untouched machine is not our doing.
     $already = @{}
-    foreach ($d in $script:Scenarios) { $f = & $d.Diagnose; if ($f) { $already[$d.Id] = "$f"; Write-Host "note: $($d.Id) already present: $f" } }
+    foreach ($d in $script:Scenarios) {
+        $already[$d.Id] = @(& $d.Diagnose)
+        $already[$d.Id] | ForEach-Object { Write-Host "note: already on this machine: $_" }
+    }
 
     $results = foreach ($s in $run) {
         Write-Host ("{0,-20}" -f $s.Id) -NoNewline
@@ -112,9 +115,9 @@ function Invoke-FixProof {
             & $s.Break $state
             $broken = & $s.Symptom $state; $r.broken = $broken.Detail
             $hits = @(foreach ($d in $script:Scenarios) {
-                    $f = & $d.Diagnose
-                    if ($f -and -not ($already.ContainsKey($d.Id) -and $already[$d.Id] -eq "$f")) {
-                        if ($d.Id -eq $s.Id) { $r.found = "$f" }
+                    $new = @(& $d.Diagnose | Where-Object { $already[$d.Id] -notcontains $_ })
+                    if ($new.Count) {
+                        if ($d.Id -eq $s.Id) { $r.found = $new -join '; ' }
                         $d.Id
                     }
                 })
@@ -168,9 +171,10 @@ function Start-Ticket {
     if (Test-Path $script:StateFile) { throw 'A ticket is already open. Finish it with Submit-Ticket or give up with Stop-Ticket.' }
     New-Item -ItemType Directory -Path $script:Home_ -Force | Out-Null
     $s = if ($Id) { Get-Scenario $Id } else { $script:Scenarios | Get-Random }
+    $known = @(& $s.Diagnose)
     $state = & $s.Prepare
     try { & $s.Break $state } catch { & $s.Restore $state; throw }
-    [pscustomobject]@{ Id = $s.Id; Opened = (Get-Date).ToString('o'); Hints = 0; Tries = 0; State = $state } | ConvertTo-Json -Depth 5 | Set-Content $script:StateFile
+    [pscustomobject]@{ Id = $s.Id; Opened = (Get-Date).ToString('o'); Hints = 0; Tries = 0; Known = $known; State = $state } | ConvertTo-Json -Depth 5 | Set-Content $script:StateFile
     Write-Host "`nNEW TICKET" -ForegroundColor Yellow
     Write-Host "From:    $($s.From)`nSubject: $($s.Subject)`n`n$($s.Body)`n"
     Write-Host 'Find it and fix it any way you like. Then: Submit-Ticket   Stuck: Get-TicketHint   Give up: Stop-Ticket' -ForegroundColor DarkGray
@@ -195,8 +199,8 @@ function Submit-Ticket {
         $t | ConvertTo-Json -Depth 5 | Set-Content $script:StateFile
         Write-Host "Not fixed yet: $($check.Detail)" -ForegroundColor Red; return
     }
-    $left = & $s.Diagnose
-    if ($left) { Write-Host "It works, but the cause is still there: $left" -ForegroundColor Yellow; return }
+    $left = @(& $s.Diagnose | Where-Object { @($t.Known) -notcontains $_ })
+    if ($left.Count) { Write-Host "It works, but the cause is still there: $($left -join '; ')" -ForegroundColor Yellow; return }
     $opened = [datetime]$t.Opened; $minutes = [math]::Max(1, [math]::Round(((Get-Date) - $opened).TotalMinutes))
     & $s.Restore $t.State
     Remove-Item $script:StateFile

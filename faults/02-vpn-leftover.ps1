@@ -18,7 +18,7 @@
             $server = @($rule.NameServers)[0]
             if (-not $server) { continue }
             if (-not (Resolve-DnsName 'example.com' -Server "$server" -DnsOnly -QuickTimeout -ErrorAction SilentlyContinue)) {
-                return "lookups for $(@($rule.Namespace)[0]) go to $server, which does not answer"
+                "lookups for $(@($rule.Namespace)[0]) go to $server, which does not answer"
             }
         }
     }

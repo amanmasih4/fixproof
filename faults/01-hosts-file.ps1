@@ -17,13 +17,14 @@
     Break = { param($State) [IO.File]::AppendAllText($State.File, "`r`n192.0.2.10 example.com www.example.com`r`n") }
     Symptom = { param($State) Test-Site 'example.com' }
     Diagnose = {
-        # Flag names whose hosts entry disagrees with what DNS says.
+        # Flag names whose hosts entry disagrees with what DNS says. An entry for this PC itself is fine.
+        $mine = @(Get-NetIPAddress -AddressFamily IPv4 | ForEach-Object { $_.IPAddress })
         foreach ($line in Get-Content "$env:SystemRoot\System32\drivers\etc\hosts") {
             if ($line -notmatch '^\s*(\d+\.\d+\.\d+\.\d+)\s+([^\s#]+)') { continue }
             $ip = $Matches[1]; $name = $Matches[2]
-            if ($name -notmatch '\.') { continue }
+            if ($name -notmatch '\.' -or $mine -contains $ip) { continue }
             $real = @(Resolve-DnsName $name -Type A -NoHostsFile -DnsOnly -QuickTimeout -ErrorAction SilentlyContinue | Where-Object { $_.Type -eq 'A' } | ForEach-Object { $_.IPAddress })
-            if ($real.Count -and $real -notcontains $ip) { return "hosts file sends $name to $ip, but DNS says $($real[0])" }
+            if ($real.Count -and $real -notcontains $ip) { "hosts file sends $name to $ip, but DNS says $($real[0])" }
         }
     }
     Fix = {

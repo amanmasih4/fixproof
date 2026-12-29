@@ -35,7 +35,7 @@
         @{ Ok = $ok; Detail = "signing in as $($State.User) with the correct password: $(if ($ok) { 'accepted' } else { 'refused' })" }
     }
     Diagnose = {
-        foreach ($u in Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True AND Lockout=True') { return "local account $($u.Name) is locked out" }
+        foreach ($u in Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True AND Lockout=True') { "local account $($u.Name) is locked out" }
     }
     Fix = {
         foreach ($u in Get-CimInstance Win32_UserAccount -Filter 'LocalAccount=True AND Lockout=True') {

@@ -25,7 +25,7 @@
     Diagnose = {
         foreach ($rule in Get-NetFirewallRule -Direction Outbound -Action Block -Enabled True -ErrorAction SilentlyContinue) {
             $app = ($rule | Get-NetFirewallApplicationFilter).Program
-            if ($app -match '\.exe$') { return "outbound rule '$($rule.DisplayName)' blocks $(Split-Path $app -Leaf)" }
+            if ($app -match '\.exe$') { "outbound rule '$($rule.DisplayName)' blocks $(Split-Path $app -Leaf)" }
         }
     }
     Fix = {

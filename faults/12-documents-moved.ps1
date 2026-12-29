@@ -26,7 +26,7 @@
         $key = Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders'
         foreach ($name in $key.GetValueNames()) {
             $path = "$($key.GetValue($name))"
-            if ($path -match '^([A-Z]:)\\' -and -not (Test-Path "$($Matches[1])\")) { return "$(if ($name -eq 'Personal') { 'Documents' } else { $name }) points to $path, and drive $($path.Substring(0, 2)) does not exist" }
+            if ($path -match '^([A-Z]:)\\' -and -not (Test-Path "$($Matches[1])\")) { "$(if ($name -eq 'Personal') { 'Documents' } else { $name }) points to $path, and drive $($path.Substring(0, 2)) does not exist" }
         }
     }
     Fix = { Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' Personal '%USERPROFILE%\Documents' -Type ExpandString }
