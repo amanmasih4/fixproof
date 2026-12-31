@@ -6,6 +6,16 @@ Most help desk notes say "fixed". FixProof shows it. It takes 12 common Windows 
 
 **[Open the live report](https://amanmasih4.github.io/fixproof/)** to see what the machine said at every step.
 
+## In plain words
+
+Think of a mechanic's training garage. Someone loosens one part in a car on purpose. You hear only what the driver would say: "it makes a funny noise". You find the loose part, tighten it, and drive the car again to be sure.
+
+FixProof does that with Windows. It breaks one setting on a spare computer and gives you only the user's complaint. After the fix, it tries the same thing the user was trying to do. If it works, the ticket gets a **PROVEN** stamp.
+
+**Why it matters:** many computer problems look the same from the outside. "The internet is down" can have many different causes. Guessing wastes the user's time, and a fix nobody tested may not be a fix.
+
+New to the terms? The [project notes](docs/NOTES.md) explain each problem with an everyday example.
+
 ## The 12 tickets
 
 | What the user says | What it really was | Help article |
